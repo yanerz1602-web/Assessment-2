@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Planetarium — About</title>
+    <style>
+        :root {
+            --bg: #08111f;
+            --bg-soft: #10203a;
+            --surface: rgba(13, 27, 47, 0.86);
+            --surface-strong: #112744;
+            --surface-highlight: #fff3d1;
+            --text: #eff6ff;
+            --text-muted: #d0def4;
+            --text-strong: #08111f;
+            --accent: #ffb84d;
+            --accent-strong: #ff8d3b;
+            --line: rgba(255, 255, 255, 0.16);
+            --shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+            --font-body: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
+            --font-display: "Fraunces", Georgia, serif;
+            --content-width: 76rem;
+            --radius: 1.5rem;
+            --transition: 180ms ease;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-body);
+            background:
+                radial-gradient(circle at top, rgba(255, 184, 77, 0.22), transparent 28%),
+                radial-gradient(circle at 20% 20%, rgba(132, 216, 255, 0.15), transparent 20%),
+                linear-gradient(180deg, #0d1630 0%, #08111f 56%, #050a12 100%);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(circle, rgba(255, 255, 255, 0.45) 1px, transparent 1px),
+                radial-gradient(circle, rgba(255, 255, 255, 0.25) 1px, transparent 1px);
+            background-position: 0 0, 22px 30px;
+            background-size: 64px 64px, 96px 96px;
+            opacity: 0.22;
+        }
+
+        body[data-large-text="true"] {
+            font-size: 1.08rem;
+        }
+
+        body[data-high-contrast="true"] {
+            --bg: #03070d;
+            --bg-soft: #0b1628;
+            --surface: rgba(5, 11, 20, 0.96);
+            --surface-strong: #0d1d34;
+            --text: #ffffff;
+            --text-muted: #f6f8fc;
+            --accent: #ffd166;
+            --accent-strong: #ff9b36;
+            --line: rgba(255, 255, 255, 0.34);
+        }
+
+        html[data-reduce-motion="true"] {
+            scroll-behavior: auto;
+        }
+
+        html[data-reduce-motion="true"] *,
+        html[data-reduce-motion="true"] *::before,
+        html[data-reduce-motion="true"] *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        summary:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 4px;
+        }
+
+
+
+        .site-header,
+        .hero,
+        .section-heading,
+        .accessibility-section,
+        .visit-section,
+        .faq-section,
+        .site-footer {
+            width: min(calc(100% - 2rem), var(--content-width));
+            margin-inline: auto;
+        }
+
+        .site-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.4rem 0 0.8rem;
+        }
+
+        .brand-lockup {
+            display: grid;
+            gap: 0.2rem;
+        }
+
+        .brand {
+            font-family: var(--font-display);
+            font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .site-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .site-nav a {
+            text-decoration: none;
+            padding: 0.65rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid transparent;
+        }
+
+        .site-nav a:hover,
+        .site-nav a:focus-visible {
+            border-color: var(--line);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(17rem, 0.75fr);
+            gap: 1.5rem;
+            padding: 3.5rem 0 2rem;
+            align-items: start;
+        }
+
+        .hero-copy,
+        .control-panel,
+        .accessibility-grid article,
+        .visit-layout,
+        .faq-list details,
+        .site-footer {
+            background: var(--surface);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+        }
+
+        .hero-copy {
+            position: relative;
+            padding: clamp(1.5rem, 3vw, 3rem);
+            border-radius: calc(var(--radius) * 1.1);
+            overflow: hidden;
+        }
+
+        .hero-copy::after {
+            content: "";
+            position: absolute;
+            inset: auto -2rem -2rem auto;
+            width: 14rem;
+            height: 14rem;
+            background: radial-gradient(circle, rgba(255, 184, 77, 0.45), transparent 70%);
+        }
+
+        .eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            font-weight: 800;
+            font-size: 0.78rem;
+            color: var(--accent);
+            margin: 0 0 0.85rem;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: var(--font-display);
+            line-height: 1.1;
+            margin: 0 0 0.8rem;
+        }
+
+        h1 {
+            font-size: clamp(2.75rem, 4vw, 5rem);
+            max-width: 11ch;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 2.4vw, 3rem);
+        }
+
+        h3 {
+            font-size: 1.7rem;
+        }
+
+        .lede {
+            max-width: 60ch;
+            font-size: 1.15rem;
+            color: var(--text-muted);
+        }
+
+        .hero-actions,
+        .control-buttons,
+        .accessibility-grid,
+        .visit-layout {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .hero-actions {
+            grid-template-columns: repeat(auto-fit, minmax(12rem, max-content));
+            margin-top: 1.8rem;
+        }
+
+
+        .control-panel {
+            padding: 1.4rem;
+            border-radius: var(--radius);
+        }
+
+        .control-panel h2 {
+            font-size: 1.6rem;
+        }
+
+        .accessibility-grid{
+            margin-top: 2rem;
+        }
+
+
+        .visit-layout {
+            padding: 1.3rem 1.4rem;
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--line);
+        }
+
+        .section-heading {
+            padding-top: 0;
+        }
+
+        .about-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(14rem, 1fr);
+            gap: 1.5rem;
+            padding: 4rem 0 2rem;
+            align-items: start;
+        }
+
+        .section-heading p:last-child {
+            max-width: 68ch;
+            color: var(--text-muted);
+        }
+
+        .button,
+        .toggle-button {
+            border-radius: 999px;
+            font-weight: 800;
+            font-family: inherit;
+            text-decoration: none;
+            padding: 0.95rem 1.25rem;
+            text-align: center;
+            min-height: 3rem;
+            border: 2px solid transparent;
+        }
+
+        .button-primary,
+        .toggle-button[aria-pressed="true"] {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: var(--text-strong);
+        }
+
+        .button-secondary,
+        .toggle-button {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            border-color: var(--line);
+        }
+
+        .control-panel {
+            padding: 1.4rem;
+            border-radius: var(--radius);
+            background: var(--surface);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .control-panel h2 {
+            font-size: 1.6rem;
+            margin: 0 0 1rem;
+        }
+
+        .control-buttons {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+        }
+
+        .site-footer {
+            margin-top: 4rem;
+            margin-bottom: 2rem;
+            padding: 1.2rem 1.4rem;
+            border-radius: var(--radius);
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="brand-lockup">
+            <p class="eyebrow">Bristol-based planetarium website</p>
+            <a class="brand" href="home.html" aria-label="Big Planetarium home">Big Planetarium</a>
+        </div>
+        <nav class="site-nav" aria-label="Primary">
+            <a href="home.html">Home</a>
+            <a href="planets.html">Planet Guide</a>
+            <a href="earth.html">More About Earth</a>
+            <a href="about.html">About Us</a>
+            <a href="faq.html">FAQ</a>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <div class="about-hero" style="width: min(calc(100% - 2rem), var(--content-width)); margin-inline: auto;">
+            <section class="section-heading">
+                <p class="eyebrow">About Us</p>
+                <h1>About Us</h1>
+                <p class="lede">We are based in Bristol, Big Planetarium shares space stories for school groups,
+                    families, and curious
+                    adults. Our tone is welcoming, our science is clear, and our aim is simple: help more people feel
+                    that astronomy
+                    belongs to them.. </p>
+            </section>
+
+            <div class="control-panel" aria-label="Accessibility controls">
+                <h2>Accessibility controls</h2>
+                <div class="control-buttons" role="group" aria-label="Toggle accessibility options">
+                    <button type="button" class="toggle-button" id="toggle-text-size" aria-pressed="false">Larger
+                        text</button>
+                    <button type="button" class="toggle-button" id="toggle-contrast" aria-pressed="false">High
+                        contrast</button>
+                    <button type="button" class="toggle-button" id="toggle-motion" aria-pressed="false">Reduced
+                        motion</button>
+                </div>
+            </div>
+        </div>
+
+        <section class="visit-section" id="visit">
+            <div class="section-heading">
+                <p class="eyebrow">Visit Us</p>
+                <h2>A local voice for a galaxy-wide story</h2>
+            </div>
+            <div class="visit-layout">
+                <p>
+                    We are committed to making our content accessible and engaging for everyone. Our approach includes:
+                </p>
+                <ul class="visit-list">
+                    <li>Inclusive learning sessions for mixed ages and abilities</li>
+                    <li>Short planet explainers that work well in classrooms and at home</li>
+                    <li>Friendly language that invites questions instead of assuming prior knowledge</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p> Copyright © 2026 Big Planetarium. All rights reserved.</p>
+    </footer>
+    <script src="script.js"></script>
+</body>
+
+</html>

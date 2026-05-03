@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explore the Solar System with Big Planetarium's accessible planet guide.">
+    <title>Planet Guide | Big Planetarium</title>
+
+</head>
+<!-- Your code here -->
+<style>
+    :root {
+        --bg: #08111f;
+        --bg-soft: #10203a;
+        --surface: rgba(13, 27, 47, 0.86);
+        --surface-strong: #112744;
+        --surface-highlight: #fff3d1;
+        --text: #eff6ff;
+        --text-muted: #d0def4;
+        --text-strong: #08111f;
+        --accent: #ffb84d;
+        --accent-strong: #ff8d3b;
+        --line: rgba(255, 255, 255, 0.16);
+        --shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+        --font-body: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
+        --font-display: "Fraunces", Georgia, serif;
+        --content-width: 76rem;
+        --radius: 1.5rem;
+        --transition: 180ms ease;
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        margin: 0;
+        font-family: var(--font-body);
+        background:
+            radial-gradient(circle at top, rgba(255, 184, 77, 0.22), transparent 28%),
+            radial-gradient(circle at 20% 20%, rgba(132, 216, 255, 0.15), transparent 20%),
+            linear-gradient(180deg, #0d1630 0%, #08111f 56%, #050a12 100%);
+        color: var(--text);
+        min-height: 100vh;
+        line-height: 1.6;
+    }
+
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+            radial-gradient(circle, rgba(255, 255, 255, 0.45) 1px, transparent 1px),
+            radial-gradient(circle, rgba(255, 255, 255, 0.25) 1px, transparent 1px);
+        background-position: 0 0, 22px 30px;
+        background-size: 64px 64px, 96px 96px;
+        opacity: 0.22;
+    }
+
+    body[data-large-text="true"] {
+        font-size: 1.08rem;
+    }
+
+    body[data-high-contrast="true"] {
+        --bg: #03070d;
+        --bg-soft: #0b1628;
+        --surface: rgba(5, 11, 20, 0.96);
+        --surface-strong: #0d1d34;
+        --text: #ffffff;
+        --text-muted: #f6f8fc;
+        --accent: #ffd166;
+        --accent-strong: #ff9b36;
+        --line: rgba(255, 255, 255, 0.34);
+    }
+
+    html[data-reduce-motion="true"] {
+        scroll-behavior: auto;
+    }
+
+    html[data-reduce-motion="true"] *,
+    html[data-reduce-motion="true"] *::before,
+    html[data-reduce-motion="true"] *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
+    a {
+        color: inherit;
+    }
+
+    a:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 4px;
+    }
+
+
+
+    .site-header,
+    .page-hero,
+    .planet-grid,
+    .site-footer {
+        width: min(calc(100% - 2rem), var(--content-width));
+        margin-inline: auto;
+    }
+
+    .site-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.4rem 0 0.8rem;
+    }
+
+    .brand-lockup {
+        display: grid;
+        gap: 0.2rem;
+    }
+
+    .brand {
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .site-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    .site-nav a {
+        text-decoration: none;
+        padding: 0.65rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid transparent;
+    }
+
+    .site-nav a:hover,
+    .site-nav a:focus-visible {
+        border-color: var(--line);
+    }
+
+    .page-hero {
+        padding: 0;
+    }
+
+    .planet-guide-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(14rem, 1fr);
+        gap: 1.5rem;
+        padding: 3.5rem 0 2rem;
+        align-items: start;
+    }
+
+    /* video section */
+    .video-section {
+        display: grid;
+        grid-template-columns: minmax(12rem, 0.40fr) minmax(0, 0.50fr);
+        gap: 1.25rem;
+        align-items: start;
+        padding-top: 1rem;
+        justify-content: center;
+    }
+
+    .video-copy,
+    .video-frame {
+        background: var(--surface);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        border-radius: var(--radius);
+    }
+
+    .video-copy {
+        padding: 2%;
+        min-height: 28rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .video-note {
+        color: var(--text-muted);
+    }
+
+    .video-note a {
+        color: var(--accent);
+        font-weight: 700;
+    }
+
+    .video-frame {
+        overflow: hidden;
+    }
+
+    .video-frame iframe {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border: 0;
+        background: #000000;
+    }
+
+    .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-weight: 800;
+        font-size: 0.78rem;
+        color: var(--accent);
+        margin: 0 0 0.85rem;
+    }
+
+    /* headings */
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
+        line-height: 1.1;
+        margin: 0 0 0.8rem;
+    }
+
+    h1 {
+        font-size: clamp(2.75rem, 4vw, 5rem);
+        max-width: 11ch;
+    }
+
+    h2 {
+        font-size: clamp(2rem, 2.4vw, 3rem);
+    }
+
+    h3 {
+        font-size: 1.7rem;
+    }
+
+    .lede {
+        max-width: 60ch;
+        font-size: 1.15rem;
+        color: var(--text-muted);
+    }
+
+    .planet-grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+        margin-top: 2rem;
+    }
+
+    /* planet cards */
+    .planet-card,
+    .site-footer {
+        background: var(--surface);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+    }
+
+    .planet-card {
+        padding: 1.4rem;
+        border-radius: var(--radius);
+    }
+
+    .planet-card-featured {
+        background:
+            linear-gradient(180deg, rgba(255, 243, 209, 0.14), rgba(13, 27, 47, 0.86)),
+            var(--surface);
+    }
+
+    .card-link-wrap {
+        margin-top: 1.5rem;
+    }
+
+    /* buttons */
+    .button,
+    .button-secondary,
+    .toggle-button {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        border-color: var(--line);
+        border-radius: 999px;
+        font-weight: 800;
+        font-family: inherit;
+        text-decoration: none;
+        padding: 0.95rem 1.25rem;
+        text-align: center;
+        min-height: 3rem;
+        border: 2px solid transparent;
+    }
+
+    .button,
+    .toggle-button {
+        border-radius: 999px;
+        font-weight: 800;
+        font-family: inherit;
+        text-decoration: none;
+        padding: 0.95rem 1.25rem;
+        text-align: center;
+        min-height: 3rem;
+        border: 2px solid transparent;
+    }
+
+    .button-primary,
+    .toggle-button[aria-pressed="true"] {
+        background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+        color: var(--text-strong);
+    }
+
+    .button-secondary,
+    .toggle-button {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        border-color: var(--line);
+    }
+
+    .control-panel {
+        padding: 1.4rem;
+        border-radius: var(--radius);
+        background: var(--surface);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+    }
+
+    .control-panel h2 {
+        font-size: 1.6rem;
+
+    }
+
+    .planet-tag {
+        color: var(--accent);
+        font-weight: 700;
+        margin-top: -0.2rem;
+    }
+
+    dl {
+        margin: 1.2rem 0 0;
+        display: grid;
+        gap: 0.8rem;
+    }
+
+    dt {
+        font-weight: 800;
+    }
+
+    dd {
+        margin: 0.15rem 0 0;
+        color: var(--text-muted);
+    }
+
+    .site-footer {
+        margin-top: 4rem;
+        margin-bottom: 2rem;
+        padding: 1.2rem 1.4rem;
+        border-radius: var(--radius);
+        text-align: center;
+    }
+
+    /* media queries */
+    @media (max-width: 900px) {
+        .site-header {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .hero {
+            padding-top: 2rem;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .site-header {
+            padding-top: 1rem;
+        }
+
+        .site-nav {
+            justify-content: start;
+        }
+
+        .planet-card,
+        .site-footer {
+            padding: 1.1rem;
+        }
+
+        h1 {
+            max-width: none;
+        }
+    }
+</style>
+
+<body>
+
+    <header class="site-header">
+        <div class="brand-lockup">
+            <p class="eyebrow">Bristol-based planetarium website</p>
+            <a class="brand" href="index.html" aria-label="Big Planetarium home">Big Planetarium</a>
+        </div>
+        <nav class="site-nav" aria-label="Primary">
+            <a href="home.html">Home</a>
+            <a href="planets.html" aria-current="page">Planet guide</a>
+            <a href="earth.html">More About Earth</a>
+            <a href="about.html">About Us</a>
+            <a href="faq.html">FAQ</a>
+        </nav>
+    </header>
+    <!-- MAIN CONTENT -->
+    <main id="main-content">
+        <div class="planet-guide-hero"
+            style="width: min(calc(100% - 2rem), var(--content-width)); margin-inline: auto;">
+            <section class="page-hero">
+                <p class="eyebrow">Planet guide</p>
+                <h1>A tour of the eight planets in our Solar System</h1>
+                <p class="lede">
+                    There are far too many planets across the Milky Way to list on one website, so Big Planetarium
+                    starts
+                    with the eight planets we know best.
+                    Each card keeps the science clear, quick, and memorable.
+                </p>
+            </section>
+            <!-- ACCESSIBILITY SECTION -->
+            <div class="control-panel" aria-label="Accessibility controls">
+                <h2>Accessibility controls</h2>
+                <div class="control-buttons" role="group" aria-label="Toggle accessibility options">
+                    <button type="button" class="toggle-button" id="toggle-text-size" aria-pressed="false">Larger
+                        text</button>
+                    <button type="button" class="toggle-button" id="toggle-contrast" aria-pressed="false">High
+                        contrast</button>
+                    <button type="button" class="toggle-button" id="toggle-motion" aria-pressed="false">Reduced
+                        motion</button>
+                </div>
+            </div>
+        </div>
+        <!-- VIDEO SECTION -->
+        <section class="video-section" aria-labelledby="video-title">
+            <div class="video-copy">
+                <p class="eyebrow">Watch the journey</p>
+                <h2 id="video-title">From the Milky Way to the planets</h2>
+                <p>
+                    This video adds a moving introduction to the guide, starting with a wide space view and then
+                    travelling through the Solar System so visitors can
+                    connect the scale of the Milky Way with each planet they are about to explore.
+                </p>
+                <p class="video-note">
+                    If the video does not load, you can watch it directly on
+                    <a href="https://www.youtube.com/watch?v=NrMYA7OZWeU">YouTube</a>.
+                </p>
+            </div>
+            <div class="video-frame">
+                <iframe src="https://www.youtube-nocookie.com/embed/NrMYA7OZWeU?rel=0"
+                    title="Zoom Through the Solar System and Milky Way video" loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+        </section>
+        <!-- PLANET INFORMATIONS -->
+        <section class="planet-grid" aria-label="Planet cards">
+            <article class="planet-card">
+                <h3>Mercury</h3>
+                <p class="planet-tag">The speedy world closest to the Sun</p>
+                <p>Mercury races around the Sun in just 88 Earth days. It has huge temperature swings because it has
+                    almost no atmosphere to hold heat.</p>
+                <dl>
+                    <div>
+                        <dt>Best known for</dt>
+                        <dd>Fast years and rocky craters</dd>
+                    </div>
+                    <div>
+                        <dt>Fun fact</dt>
+                        <dd>A day on Mercury lasts longer than its year.</dd>
+                    </div>
+                </dl>
+            </article>
+
+            <article class="planet-card">
+                <h3>Venus</h3>
+                <p class="planet-tag">The bright, cloud-covered hot house</p>
+                <p>Venus shines brightly in the sky, but beneath its clouds it is the hottest planet in our Solar System
+                    because its thick atmosphere traps heat.</p>
+                <dl>
+                    <div>
+                        <dt>Best known for</dt>
+                        <dd>Intense heat and dense clouds</dd>
+                    </div>
+                    <div>
+                        <dt>Fun fact</dt>
+                        <dd>Venus spins so slowly that one day lasts longer than one year.</dd>
+                    </div>
+                </dl>
+            </article>
+
+            <article class="planet-card planet-card-featured">
+                <h3>Earth</h3>
+                <p class="planet-tag">Our ocean world and home</p>
+                <p>Earth is the only planet known to support life. Liquid water, a protective atmosphere, and a steady
+                    temperature range make it a rare and precious place.</p>
+                <dl>
+                    <div>
+                        <dt>Best known for</dt>
+                        <dd>Water, weather, and life</dd>
+                    </div>
+                    <div>
+                        <dt>Fun fact</dt>
+                        <dd>Seen from space, Earth looks blue because oceans cover most of its surface.</dd>
+                    </div>
+                </dl>
+
+                <p class="card-link-wrap"><a class="button button-primary" href="earth.html">Explore Earth in detail</a>
+                </p>
+            </article>
+
+            <article class="planet-card">
+                <h3>Mars</h3>
+                <p class="planet-tag">The dusty red neighbour</p>
+                <p>Mars has giant volcanoes, icy poles, and signs that water once flowed there. It is a favourite target
+                    for robots searching for clues about past life.</p>
+                <dl>
+                    <div>
+                        <dt>Best known for</dt>
+                        <dd>Red dust and exploration missions</dd>
+                    </div>
+                    <div>
+                        <dt>Fun fact</dt>
+                        <dd>Mars has the tallest volcano in the Solar System, Olympus Mons.</dd>
+                    </div>
+                </dl>
+            </article>
+
+            <article class="planet-card">
+                <h3>Jupiter</h3>
+                <p class="planet-tag">The giant with a famous storm</p>
+                <p>Jupiter is the biggest planet of all. It is made mostly of gas and has a Great Red Spot, a storm so
+                    large that Earth could fit inside it.</p>
+                <dl>
+                    <div>
+                        <dt>Best known for</dt>
+                        <dd>Massive size and powerful storms</dd>
+                    </div>
+                    <div>
+                        <dt>Fun fact</dt>
+                        <dd>Jupiter has dozens of moons, including icy Europa.</dd>
+                    </div>
+                </dl>
+            </article>
+
+            <article class="planet-card">
+                <h3>Saturn</h3>
+                <p class="planet-tag">The ringed showstopper</p>
+                <p>Saturn is another gas giant, famous for bright rings made of ice and rock. It is less dense than
+                    water, which makes it one of the strangest worlds to imagine.</p>
+                <dl>
+                    <div>
+                        <dt>Best known for</dt>
+                        <dd>Its wide, bright rings</dd>
+                    </div>
+                    <div>
+                        <dt>Fun fact</dt>
+                        <dd>If you had a bathtub large enough, Saturn would float.</dd>
+                    </div>
+                </dl>
+            </article>
+
+            <article class="planet-card">
+                <h3>Uranus</h3>
+                <p class="planet-tag">The tilted ice giant</p>
+                <p>Uranus spins on its side, making its seasons unusually dramatic. It is cold, windy, and rich in
+                    chemicals that give it a pale blue-green colour.</p>
+                <dl>
+                    <div>
+                        <dt>Best known for</dt>
+                        <dd>Its sideways tilt</dd>
+                    </div>
+                    <div>
+                        <dt>Fun fact</dt>
+                        <dd>Each pole gets decades of sunlight followed by decades of darkness.</dd>
+                    </div>
+                </dl>
+            </article>
+
+            <article class="planet-card">
+                <h3>Neptune</h3>
+                <p class="planet-tag">The deep blue windy giant</p>
+                <p>Neptune is the most distant planet in our Solar System. It is dark, cold, and home to some of the
+                    fastest winds ever recorded on a planet.</p>
+                <dl>
+                    <div>
+                        <dt>Best known for</dt>
+                        <dd>Extreme winds and rich blue colour</dd>
+                    </div>
+                    <div>
+                        <dt>Fun fact</dt>
+                        <dd>Neptune was predicted with maths before it was seen through a telescope.</dd>
+                    </div>
+                </dl>
+            </article>
+        </section>
+    </main>
+
+
+    <footer class="site-footer">
+        <p> Copyright © 2026 Big Planetarium. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Explore Earth with Big Planetarium through an accessible page about oceans, weather, life, and our place in the Solar System.">
+  <title>Big Planetarium</title>
+
+  <style>
+    :root {
+      --bg: #08111f;
+      --bg-soft: #10203a;
+      --surface: rgba(13, 27, 47, 0.86);
+      --surface-strong: #112744;
+      --surface-highlight: #fff3d1;
+      --text: #eff6ff;
+      --text-muted: #d0def4;
+      --text-strong: #08111f;
+      --accent: #ffb84d;
+      --accent-strong: #ff8d3b;
+      --line: rgba(255, 255, 255, 0.16);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      --font-body: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
+      --font-display: "Fraunces", Georgia, serif;
+      --content-width: 76rem;
+      --radius: 1.5rem;
+      --transition: 180ms ease;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background:
+        radial-gradient(circle at top, rgba(255, 184, 77, 0.22), transparent 28%),
+        radial-gradient(circle at 20% 20%, rgba(132, 216, 255, 0.15), transparent 20%),
+        linear-gradient(180deg, #0d1630 0%, #08111f 56%, #050a12 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.45) 1px, transparent 1px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.25) 1px, transparent 1px);
+      background-position: 0 0, 22px 30px;
+      background-size: 64px 64px, 96px 96px;
+      opacity: 0.22;
+    }
+
+    body[data-large-text="true"] {
+      font-size: 1.08rem;
+    }
+
+    body[data-high-contrast="true"] {
+      --bg: #03070d;
+      --bg-soft: #0b1628;
+      --surface: rgba(5, 11, 20, 0.96);
+      --surface-strong: #0d1d34;
+      --text: #ffffff;
+      --text-muted: #f6f8fc;
+      --accent: #ffd166;
+      --accent-strong: #ff9b36;
+      --line: rgba(255, 255, 255, 0.34);
+    }
+
+    html[data-reduce-motion="true"] {
+      scroll-behavior: auto;
+    }
+
+    html[data-reduce-motion="true"] *,
+    html[data-reduce-motion="true"] *::before,
+    html[data-reduce-motion="true"] *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    a {
+      color: inherit;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .site-header,
+    .hero,
+    .page-hero,
+    .section-heading,
+    .accessibility-section {
+      width: min(calc(100% - 2rem), var(--content-width));
+      margin-inline: auto;
+    }
+
+
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .site-nav a {
+      text-decoration: none;
+      padding: 0.65rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid transparent;
+    }
+
+    .site-nav a:hover,
+    .site-nav a:focus-visible {
+      border-color: var(--line);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(17rem, 0.75fr);
+      gap: 1.5rem;
+      padding: 3.5rem 0 2rem;
+      align-items: start;
+    }
+
+    .page-hero {
+      padding: 0;
+    }
+
+    .earth-showcase {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 1.25rem;
+      align-items: start;
+      padding-top: 1rem;
+    }
+
+    .video-copy,
+    .video-frame,
+    .earth-copy,
+    .earth-figure {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+    }
+
+    .earth-copy {
+      padding: 1.5rem;
+    }
+
+    .earth-figure {
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .earth-figure img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: #000000;
+    }
+
+    .earth-figure figcaption {
+      padding: 1rem 1.2rem 1.2rem;
+      color: var(--text-muted);
+    }
+
+    .earth-figure a {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .earth-facts {
+      margin-top: 1.2rem;
+    }
+
+    .hero-copy,
+    .control-panel,
+    .accessibility-grid article,
+    .visit-layout {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-copy {
+      position: relative;
+      padding: clamp(1.5rem, 3vw, 3rem);
+      border-radius: calc(var(--radius) * 1.1);
+      overflow: hidden;
+    }
+
+    .hero-copy::after {
+      content: "";
+      position: absolute;
+      inset: auto -2rem -2rem auto;
+      width: 14rem;
+      height: 14rem;
+      background: radial-gradient(circle, rgba(255, 184, 77, 0.45), transparent 70%);
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-weight: 800;
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin: 0 0 0.85rem;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: var(--font-display);
+      line-height: 1.1;
+      margin: 0 0 0.8rem;
+    }
+
+    h1 {
+      font-size: clamp(2.75rem, 4vw, 5rem);
+      max-width: 11ch;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 2.4vw, 3rem);
+    }
+
+    h3 {
+      font-size: 1.7rem;
+    }
+
+    .lede {
+      max-width: 60ch;
+      font-size: 1.15rem;
+      color: var(--text-muted);
+    }
+
+    .hero-actions,
+    .control-buttons,
+    .fact-pills,
+    .accessibility-grid,
+    .visit-layout {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .hero-actions {
+      grid-template-columns: repeat(auto-fit, minmax(12rem, max-content));
+      margin-top: 1.8rem;
+    }
+
+    .button,
+    .toggle-button {
+      border-radius: 999px;
+      font-weight: 800;
+      font-family: inherit;
+      text-decoration: none;
+      padding: 0.95rem 1.25rem;
+      text-align: center;
+      min-height: 3rem;
+      border: 2px solid transparent;
+    }
+
+    .inline-link {
+      color: var(--accent);
+      font-weight: 800;
+      text-decoration-thickness: 0.12em;
+      text-underline-offset: 0.18em;
+    }
+
+    .card-link-wrap {
+      margin-top: 1rem;
+      margin-bottom: 0;
+    }
+
+    .button-primary,
+    .toggle-button[aria-pressed="true"] {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: var(--text-strong);
+    }
+
+    .button-secondary,
+    .toggle-button {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    .control-panel {
+      padding: 1.4rem;
+      border-radius: var(--radius);
+    }
+
+    .control-panel h2 {
+      font-size: 1.6rem;
+    }
+
+
+
+    .visit-layout {
+      padding: 1.3rem 1.4rem;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+    }
+
+    .section-heading {
+      padding-top: 4rem;
+    }
+
+    .section-heading p:last-child {
+      max-width: 68ch;
+      color: var(--text-muted);
+    }
+
+
+
+    .planet-card {
+      padding: 1.4rem;
+      border-radius: var(--radius);
+    }
+
+    .planet-card-featured {
+      background:
+        linear-gradient(180deg, rgba(255, 243, 209, 0.14), rgba(13, 27, 47, 0.86)),
+        var(--surface);
+    }
+
+    .planet-tag {
+      color: var(--accent);
+      font-weight: 700;
+      margin-top: -0.2rem;
+    }
+
+    dl {
+      margin: 1.2rem 0 0;
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    dt {
+      font-weight: 800;
+    }
+
+    dd {
+      margin: 0.15rem 0 0;
+      color: var(--text-muted);
+    }
+
+
+    .fact-pills {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-width: min(100%, 28rem);
+    }
+
+    .fact-pills p {
+      margin: 0;
+      padding: 1rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--line);
+      font-weight: 700;
+    }
+
+    .accessibility-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .accessibility-grid article,
+    .visit-layout {
+      padding: 1.5rem;
+      border-radius: var(--radius);
+    }
+
+    .visit-layout {
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: start;
+    }
+
+    .visit-list {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+
+    .faq-list {
+      display: grid;
+      gap: 1rem;
+    }
+
+
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .site-footer {
+      margin-top: 4rem;
+      margin-bottom: 2rem;
+      padding: 1.2rem 1.4rem;
+      border-radius: var(--radius);
+      text-align: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+    }
+
+    @keyframes spin {
+      from {
+        transform: translate(-50%, -50%) rotate(0deg);
+      }
+
+      to {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
+    }
+
+    @media (max-width: 900px) {
+
+      .site-header,
+      .hero,
+      .intro-strip,
+      .earth-showcase,
+      .accessibility-grid,
+      .visit-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .site-header {
+        display: grid;
+      }
+
+      .hero {
+        padding-top: 2rem;
+      }
+
+      .site-nav {
+        justify-content: start;
+      }
+
+      .hero-copy,
+      .control-panel,
+      .planet-card,
+      .accessibility-grid article,
+      .visit-layout {
+        padding: 1.1rem;
+      }
+
+      .fact-pills {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        max-width: none;
+      }
+    }
+  </style>
+
+<body>
+
+
+  <header class="site-header">
+    <div class="brand-lockup">
+      <p class="eyebrow">Bristol-based planetarium website</p>
+      <a class="brand" href="#top" aria-label="Big Planetarium home">Big Planetarium</a>
+    </div>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="home.html">Home</a>
+      <a href="planets.html">Planet Guide</a>
+      <a href="earth.html">More About Earth</a>
+      <a href="about.html">About Us</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <div class="planet-spotlight" style="width: min(calc(100% - 2rem), var(--content-width)); margin-inline: auto;">
+      <section class="page-hero">
+        <p class="eyebrow">Planet spotlight</p>
+        <h1>Earth: the blue world full of life</h1>
+        <p class="lede">
+          Earth is our home planet and, so far, the only place we know that supports life. Oceans, air, weather, and a
+          protective atmosphere make it a
+          remarkable world to study and care for.
+        </p>
+      </section>
+
+      <div class="control-panel" aria-label="Accessibility controls">
+        <h2>Accessibility controls</h2>
+        <div class="control-buttons" role="group" aria-label="Toggle accessibility options">
+          <button type="button" class="toggle-button" id="toggle-text-size" aria-pressed="false">Larger text</button>
+          <button type="button" class="toggle-button" id="toggle-contrast" aria-pressed="false">High contrast</button>
+          <button type="button" class="toggle-button" id="toggle-motion" aria-pressed="false">Reduced motion</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="earth-showcase" aria-labelledby="earth-showcase-title">
+      <div class="earth-copy">
+        <p class="eyebrow">Our home in space</p>
+        <h2 id="earth-showcase-title">A closer look at Earth</h2>
+        <p>
+          From space, Earth stands out because of its deep blue oceans, swirling white clouds, and bright land shapes.
+          It sits in the Solar System's
+          habitable zone, where temperatures can allow liquid water to exist on the surface.
+        </p>
+        <p>
+          Earth also has a magnetic field and atmosphere that help shield life from harmful radiation. That combination
+          makes our planet both beautiful
+          and scientifically extraordinary.
+        </p>
+        <div class="fact-pills earth-facts" role="list" aria-label="Earth facts">
+          <p role="listitem">3rd planet from the Sun</p>
+          <p role="listitem">71% of the surface is covered by water</p>
+          <p role="listitem">1 natural satellite: the Moon</p>
+          <p role="listitem">Only known world with life</p>
+        </div>
+      </div>
+      <figure class="earth-figure">
+        <img src="https://assets.science.nasa.gov/content/dam/science/esd/climate/2023/12/ImageWall5_1920x1200-80.jpg"
+          alt="Earth seen from space with blue oceans, white cloud systems, and the North American continent in view."
+          loading="lazy">
+        <figcaption>
+          NASA Blue Marble Earth image.
+          <a href="https://science.nasa.gov/resource/blue-marble/">View the original source</a>.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="accessibility-section">
+      <div class="section-heading">
+        <p class="eyebrow">Why Earth matters</p>
+        <h2>What makes Earth special?</h2>
+        <p>Earth combines the right ingredients for life with ever-changing weather, oceans, and ecosystems that make it
+          active, dynamic, and full of discovery.</p>
+      </div>
+      <div class="accessibility-grid">
+        <article>
+          <h3>Liquid water</h3>
+          <p>Earth has vast oceans, rivers, lakes, and ice. Water helps regulate temperature and supports every known
+            form of life.</p>
+        </article>
+        <article>
+          <h3>Breathable atmosphere</h3>
+          <p>Our atmosphere contains the gases living things need and helps keep the planet warm enough for life to
+            thrive.</p>
+        </article>
+        <article>
+          <h3>Living planet</h3>
+          <p>From forests and coral reefs to cities and farms, Earth is full of environments shaped by life and natural
+            forces together.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p> Copyright © 2026 Big Planetarium. All rights reserved.</p>
+  </footer>
+  <script src="script.js"></script>
+</body>
+
+</html>
